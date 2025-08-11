@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 config = {
                     screenId: screen.id,
                     bounds: screen.bounds,
-                    videoPath: null, loop: false, volume: 0.8, startAt: 0, fit: 'contain', rotation: 0
+                    videoPath: null, loop: false, muted: false, volume: 0.8, startAt: 0, fit: 'contain', rotation: 0, playbackRate: 1
                 };
             }
             // Ensure config is in the array for later updates
@@ -65,6 +65,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="config-item"><label>Start At (hh:mm:ss)</label><input type="text" id="start-at-${index}" value="${secondsToTime(config.startAt)}" data-config-key="startAt"></div>
                     <div class="config-item"><label>Fit Mode</label><select id="fit-${index}" data-config-key="fit"><option value="contain" ${config.fit === 'contain' ? 'selected' : ''}>Contain</option><option value="cover" ${config.fit === 'cover' ? 'selected' : ''}>Cover</option></select></div>
                     <div class="config-item"><label>Rotation</label><select id="rotation-${index}" data-config-key="rotation"><option value="0" ${config.rotation == 0 ? 'selected' : ''}>0°</option><option value="90" ${config.rotation == 90 ? 'selected' : ''}>90°</option><option value="180" ${config.rotation == 180 ? 'selected' : ''}>180°</option><option value="270" ${config.rotation == 270 ? 'selected' : ''}>270°</option></select></div>
+                    <div class="config-item"><label>Muted</label><input type="checkbox" id="muted-${index}" data-config-key="muted" ${config.muted ? 'checked' : ''}></div>
+                    <div class="config-item">
+                        <label>Playback Speed</label>
+                        <select id="speed-${index}" data-config-key="playbackRate">
+                            <option value="0.5" ${config.playbackRate == 0.5 ? 'selected' : ''}>0.5x</option>
+                            <option value="1" ${config.playbackRate == 1 ? 'selected' : ''}>1x (Normal)</option>
+                            <option value="1.5" ${config.playbackRate == 1.5 ? 'selected' : ''}>1.5x</option>
+                            <option value="2" ${config.playbackRate == 2 ? 'selected' : ''}>2x</option>
+                        </select>
+                    </div>
                 </div>
             `;
             screenList.appendChild(item);

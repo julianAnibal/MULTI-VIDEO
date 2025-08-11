@@ -18,15 +18,29 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Individual Controls (via delegation) ---
     activeScreensList.addEventListener('click', (event) => {
         const target = event.target;
-        if (target.classList.contains('mute-btn')) {
-            const screenItem = target.closest('.screen-control-item');
-            const screenId = screenItem.dataset.screenId;
-            if (screenId) {
-                console.log(`Toggling mute for screen ${screenId}`);
-                window.electronAPI.toggleMute(screenId);
-                // Toggle button text for feedback
-                target.textContent = target.textContent === 'Mute' ? 'Unmute' : 'Mute';
+        const screenItem = target.closest('.screen-control-item');
+        if (!screenItem) return;
+
+        const screenId = parseInt(screenItem.dataset.screenId, 10);
+        if (!screenId) return;
+
+        if (target.classList.contains('play-pause-btn')) {
+            const isPlaying = target.textContent === 'Pause';
+            if (isPlaying) {
+                window.electronAPI.pauseOne(screenId);
+                target.textContent = 'Play';
+            } else {
+                window.electronAPI.playOne(screenId);
+                target.textContent = 'Pause';
             }
+        } else if (target.classList.contains('restart-btn')) {
+            window.electronAPI.restartOne(screenId);
+            // Ensure play/pause button is in 'Pause' state after restart
+            const playPauseBtn = screenItem.querySelector('.play-pause-btn');
+            if(playPauseBtn) playPauseBtn.textContent = 'Pause';
+        } else if (target.classList.contains('mute-btn')) {
+            window.electronAPI.toggleMute(screenId);
+            target.textContent = target.textContent === 'Mute' ? 'Unmute' : 'Mute';
         }
     });
 
@@ -46,8 +60,21 @@ document.addEventListener('DOMContentLoaded', () => {
             screenName.textContent = `Screen ${index + 1}: ${screenConfig.videoPath.split(/[\\/]/).pop()}`;
 
             const controls = document.createElement('div');
+            controls.style.display = 'flex';
+            controls.style.gap = '8px';
+
+            const playPauseButton = document.createElement('button');
+            playPauseButton.textContent = 'Pause'; // Assuming it starts playing
+            playPauseButton.className = 'play-pause-btn';
+            controls.appendChild(playPauseButton);
+
+            const restartButton = document.createElement('button');
+            restartButton.textContent = 'Restart';
+            restartButton.className = 'restart-btn';
+            controls.appendChild(restartButton);
+
             const muteButton = document.createElement('button');
-            muteButton.textContent = 'Mute';
+            muteButton.textContent = 'Mute'; // Initial state
             muteButton.className = 'mute-btn';
             controls.appendChild(muteButton);
 

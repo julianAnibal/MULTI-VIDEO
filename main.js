@@ -1,9 +1,10 @@
-const { app, BrowserWindow, screen, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, screen, ipcMain, dialog, powerSaveBlocker } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 let configWindow;
 const playerWindows = new Map();
+let powerSaveBlockerId;
 
 function createConfigWindow() {
   // Create the browser window.
@@ -205,8 +206,34 @@ ipcMain.on('controls:toggle-mute', (event, screenId) => {
     }
 });
 
+ipcMain.on('controls:play-one', (event, screenId) => {
+    const player = playerWindows.get(screenId);
+    if (player) {
+        player.webContents.send('video:play');
+    }
+});
+
+ipcMain.on('controls:pause-one', (event, screenId) => {
+    const player = playerWindows.get(screenId);
+    if (player) {
+        player.webContents.send('video:pause');
+    }
+});
+
+ipcMain.on('controls:restart-one', (event, screenId) => {
+    const player = playerWindows.get(screenId);
+    if (player) {
+        player.webContents.send('video:restart');
+    }
+});
+
 // Handle starting playback
 ipcMain.on('playback:start', (event, screenConfigs) => {
+    if (!powerSaveBlocker.isStarted(powerSaveBlockerId)) {
+        powerSaveBlockerId = powerSaveBlocker.start('prevent-display-sleep');
+        console.log(`Power save blocker started with ID: ${powerSaveBlockerId}`);
+    }
+
     // Repurpose the config window as a control panel
     if (configWindow) {
         configWindow.loadFile('control-panel.html');
@@ -271,4 +298,12 @@ ipcMain.on('settings:set-auto-launch', (event, enabled) => {
             '--autoplay'
         ]
     });
+});
+
+// Stop the power save blocker before quitting
+app.on('will-quit', () => {
+    if (powerSaveBlocker.isStarted(powerSaveBlockerId)) {
+        powerSaveBlocker.stop(powerSaveBlockerId);
+        console.log(`Power save blocker with ID ${powerSaveBlockerId} stopped.`);
+    }
 });
