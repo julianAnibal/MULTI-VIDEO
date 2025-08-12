@@ -302,7 +302,7 @@ ipcMain.on('settings:set-auto-launch', (event, enabled) => {
 
 // Stop the power save blocker before quitting
 app.on('will-quit', () => {
-    if (powerSaveBlocker.isStarted(powerSaveBlockerId)) {
+    if (powerSaveBlockerId && powerSaveBlocker.isStarted(powerSaveBlockerId)) {
         powerSaveBlocker.stop(powerSaveBlockerId);
         console.log(`Power save blocker with ID ${powerSaveBlockerId} stopped.`);
     }
